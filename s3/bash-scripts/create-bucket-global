@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+read -r -p "Enter the name of the bucket(e.g. my-bucket-name-12345): " bucket_name
+if [ -z "$bucket_name" ]; then
+    echo "There needs to be a bucket name (e.g. my-bucket-name-12345)"
+    exit 1
+fi
+
+read -r -p "Enter the region of the bucket(defaults to ap-south-1): " region
+if [ -z "$region" ]; then
+    echo "No region entered, defaulting to ap-south-1"
+    region="ap-south-1"
+fi
+
+echo "Creating bucket: $bucket_name"
+
+if [ "$region" == "us-east-1" ]; then
+    aws s3api create-bucket \
+        --bucket "$bucket_name" \
+        --region "$region"
+else
+    aws s3api create-bucket \
+        --bucket "$bucket_name" \
+        --region "$region" \
+        --create-bucket-configuration LocationConstraint="$region"
+fi

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+read -r -p "Enter the source path: " source_path
+read -r -p "Enter the destination path: " dest_path
+
+aws s3 sync "$source_path" "$dest_path"

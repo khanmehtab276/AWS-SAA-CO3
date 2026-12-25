@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+read -r -p "Enter the name of the bucket(e.g. my-bucket-name): " bucket_name
+if [ -z "$bucket_name" ]; then
+    echo "There needs to be a bucket name (e.g. my-bucket-name)"
+    exit 1
+fi
+
+read -r -p "Enter the region of the bucket(defaults to ap-south-1): " region
+if [ -z "$region" ]; then
+    echo "No region entered, defaulting to ap-south-1"
+    region="ap-south-1"
+fi
+
+read -r -p "Enter the account id: " account_id
+if [ -z "$account_id" ]; then
+    echo "There needs to be an account id"
+    exit 1
+fi
+
+full_bucket_name="$bucket_name-$account_id-$region-an"
+echo "Creating bucket: $full_bucket_name"
+
+
+if [ "$region" == "us-east-1" ]; then
+    aws s3api create-bucket \
+        --bucket "$full_bucket_name" \
+        --bucket-namespace account-regional \
+        --region "$region"
+else
+    aws s3api create-bucket \
+        --bucket "$full_bucket_name" \
+        --bucket-namespace account-regional \
+        --region "$region" \
+        --create-bucket-configuration LocationConstraint="$region"
+fi

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+read -r -p "Enter the full name of the bucket (e.g. my-bucket-name-12345): " bucket_name
+if [ -z "$bucket_name" ]; then
+    echo "There needs to be a bucket name (e.g. my-bucket-name-12345)"
+    exit 1
+fi
+
+first_object=$(aws s3api list-objects-v2 \
+    --bucket "$bucket_name" \
+    --max-items 1 \
+    --query 'Contents[0].Key' \
+    --output text)
+
+if [[ -z "$first_object" || "$first_object" == "None" ]]; then
+    echo "No objects found."
+    exit 1
+else
+    aws s3api list-objects-v2 \
+        --bucket "$bucket_name" \
+        --query 'Contents[].Key' \
+        --output text | tr "\t" "\n"
+fi

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+read -r -p "Enter the full name of the bucket (e.g. my-bucket-name-12345): " bucket_name
+if [ -z "$bucket_name" ]; then
+    echo "There needs to be a bucket name (e.g. my-bucket-name-12345)"
+    exit 1
+fi
+
+read -r -p "Enter the name of object you want to delete: " key
+
+has_object() {
+    if aws s3api head-object --bucket "$bucket_name" --key "$key" >/dev/null 2>&1; then
+        return 0
+    else
+        return 1
+    fi
+}
+
+if has_object; then
+    aws s3api delete-object \
+        --bucket "$bucket_name" \
+        --key "$key"
+fi

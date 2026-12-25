@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+read -r -p "Enter the full name of the bucket (e.g. my-bucket-name-12345): " bucket_name
+if [ -z "$bucket_name" ]; then
+    echo "There needs to be a bucket name (e.g. my-bucket-name-12345)"
+    exit 1
+fi
+
