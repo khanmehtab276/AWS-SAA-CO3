@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>S3 CORS Test</title>
+</head>
+
+<body>
+    <button id="fetchBtn">Test S3 CORS</button>
+    <pre id="output">Click the button to test...</pre>
+
+    <script>
+        const S3_URL = "http://cors-fun-ab3243.s3-website.ap-south-1.amazonaws.com/";
+
+        document.getElementById("fetchBtn").addEventListener("click", async () => {
+            const output = document.getElementById("output");
+            output.textContent = "Fetching...";
+
+            try {
+                const res = await fetch(S3_URL);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.text();
+                output.textContent = "Success:\n" + data;
+            } catch (err) {
+                output.textContent = "Failed (check DevTools Console):\n" + err.message;
+            }
+        });
+    </script>
+</body>
+
+</html>
